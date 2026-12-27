@@ -1,0 +1,30 @@
+export const categories = ["Interior Design","Villa Renovation","Landscaping & Garden Design","Swimming Pool Construction","Commercial & Office Fit-Out","Kitchen Renovation","Bathroom Renovation","Custom Furniture & Joinery","Architecture & Villa Construction","Home Décor & Wall Art"] as const;
+export type Category = typeof categories[number];
+export type AccountStatus = "Active"|"Pending"|"Suspended";
+export type Client = {id:string;name:string;email:string;company:string;status:AccountStatus;payment:"Pending"|"Confirmed";reference:string;searchLimit:number;deliveryLimit:number;categories:Category[];expiry:string;whatsapp:boolean;phone:string;used:number;usageDate:string};
+export type Lead = {id:string;category:Category;title:string;comment:string;source:string;score:number;ageHours:number;location:string;message:string;reel?:string;commentUrl?:string;sourceNote?:string};
+export type Pipeline = "New"|"Saved"|"Contacted"|"Closed";
+export type DemoState = {clients:Client[];currentId:string;pipeline:Record<string,Record<string,Pipeline>>;revealed:Record<string,string[]>;deliveryDay:Record<string,string>};
+export const dubaiDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+export const nextYear=()=>{const d=new Date();d.setFullYear(d.getFullYear()+1);return d.toISOString().slice(0,10)};
+export const initialState:DemoState = {clients:[
+{id:"studio",name:"Alex Morgan",email:"alex@example.com",company:"Palm & Stone Studio",status:"Active",payment:"Confirmed",reference:"DEMO-2026-001",searchLimit:10,deliveryLimit:5,categories:[...categories],expiry:"2027-12-27",whatsapp:true,phone:"",used:0,usageDate:""},
+{id:"pending",name:"Jamie Lee",email:"jamie@example.com",company:"Cedar Living",status:"Pending",payment:"Pending",reference:"DEMO-2026-002",searchLimit:10,deliveryLimit:5,categories:["Interior Design","Villa Renovation"],expiry:"2027-12-27",whatsapp:false,phone:"",used:0,usageDate:""}
+],currentId:"studio",pipeline:{},revealed:{},deliveryDay:{}};
+const make=(id:string,category:Category,title:string,comment:string,source:string,score:number,ageHours:number,location:string,message:string):Lead=>({id,category,title,comment,source,score,ageHours,location,message});
+export const leads:Lead[]=[
+make("1",categories[1],"Complete villa renovation","How much would it cost to renovate a 4-bedroom villa in Dubai Hills?","Villa transformation · demo Reel",96,4,"Dubai Hills","Hi! We specialise in villa renovations in Dubai. We'd love to hear about your 4-bedroom villa and discuss ideas and a quotation. Would you be open to a quick conversation?"),
+make("2",categories[0],"Apartment interior design","Can you share your interior design packages for a new two-bedroom apartment?","Apartment makeover · demo Reel",92,9,"Dubai","Hi! We help Dubai homeowners create beautiful, functional interiors. I'd love to learn more about your apartment and share our design packages."),
+make("3",categories[2],"Backyard landscaping","We need something similar for our garden. Do you work in Arabian Ranches?","Garden transformation · demo Reel",88,14,"Arabian Ranches","Hi! We design and transform gardens in Dubai. We would love to discuss your garden in Arabian Ranches and share a few ideas."),
+make("4",categories[3],"New swimming pool","How much for a pool like this? We are planning to build one.","Pool installation · demo Reel",90,22,"Not specified","Hi! We help homeowners plan and build swimming pools. Could you share a little about your space so we can suggest suitable options?"),
+make("5",categories[4],"Office fit-out","Looking for an interior company for our new office in Business Bay.","Office fit-out · demo Reel",97,30,"Business Bay","Hi! We specialise in commercial fit-out and office interiors. We'd love to discuss your new Business Bay office and see how we can help."),
+make("6",categories[5],"Modular kitchen upgrade","Please send me a quotation for a modular kitchen.","Kitchen remodel · demo Reel",95,38,"Not specified","Hi! We design bespoke modular kitchens. If you share your requirements, we'd be happy to prepare a personalised quotation."),
+make("7",categories[6],"Bathroom remodel","Do you do full bathroom renovations? I have two bathrooms to update.","Bathroom before/after · demo Reel",91,48,"Not specified","Hi! We offer complete bathroom renovation services. We would love to understand what you have in mind for both bathrooms."),
+make("8",categories[7],"Custom wardrobe","Can you make a wardrobe to fit my bedroom?","Bespoke joinery · demo Reel",86,55,"Not specified","Hi! We create custom furniture and wardrobes to fit your space. Happy to discuss your bedroom dimensions and preferred style."),
+make("9",categories[8],"Villa design and planning","Need an architect for a new villa project in Dubai.","Villa concept · demo Reel",94,72,"Dubai","Hi! We help homeowners design new villas in Dubai. We'd be happy to discuss your project and the architectural services you need."),
+{...make("10",categories[9],"Custom wall-art pricing","بكم — How much?","EVE Design · original Reel reference",82,96,"Not specified","Hi! We offer custom wall art and décor. Would you like to explore sizes and finishes?"),reel:"https://www.instagram.com/reel/DhQVeJwxqMo/",commentUrl:"https://www.instagram.com/p/DhQVeJwxqMo/c/18116830706182260/",sourceNote:"Historical source observed in the browser feasibility test on 27 Dec 2026; age in this demo is simulated. Not a verified current lead."},
+make("11",categories[1],"Villa quotation","Can you quote for a full renovation?","Renovation walkthrough · demo Reel",89,320,"Dubai","Hi! We offer full villa renovation services. Let us know your requirements and we'd be happy to discuss a quote."),
+make("12",categories[0],"Expired example","Do you do interiors?","Interior design · demo Reel",85,380,"Not specified","Hi! We provide interior design services.")
+];
+export const active=(c:Client)=>c.status==="Active"&&c.payment==="Confirmed"&&c.expiry>=dubaiDay();
+export const ageLabel=(n:number)=>n<24?`${n}h ago`:`${Math.floor(n/24)}d ago`;
