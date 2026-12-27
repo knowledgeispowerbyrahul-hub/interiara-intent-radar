@@ -1,0 +1,3 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { getSupabase } from '@/lib/supabase/server';
+export async function POST(req:NextRequest){if(req.headers.get('origin')!==req.nextUrl.origin)return NextResponse.json({error:'Invalid origin'},{status:403});const sb=await getSupabase();const {data:{user}}=await sb.auth.getUser();if(!user||user.app_metadata.role!=='admin')return NextResponse.json({error:'Admin required'},{status:403});const {error}=await sb.from('instagram_connections').delete().eq('owner_id',user.id);return error?NextResponse.json({error:'Could not disconnect'},{status:500}):NextResponse.json({ok:true})}
