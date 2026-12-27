@@ -1,8 +1,10 @@
 import { NextRequest,NextResponse } from 'next/server';
 import { getSupabase } from '@/lib/supabase/server';
 import { config,configured,encrypt,graph } from '@/lib/instagram-server';
+import {finishPartner} from '@/lib/partner-oauth';
 export async function GET(req:NextRequest){
  const state=req.nextUrl.searchParams.get('state');
+ if(state?.startsWith('partner_'))return finishPartner(req,state);
  const stateValid=typeof state==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(state);
  const cookieName=stateValid?`ig_oauth_${state}`:null;
  const done=(status:string)=>{const r=NextResponse.redirect(new URL('/admin/instagram?status='+status,req.url));if(cookieName)r.cookies.set(cookieName,'',{path:'/admin/instagram',maxAge:0,httpOnly:true,secure:true,sameSite:'lax'});return r};
