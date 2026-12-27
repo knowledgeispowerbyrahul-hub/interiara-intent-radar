@@ -9,7 +9,7 @@ export async function POST(req:NextRequest){
  try{
   if(Number(req.headers.get('content-length'))>MAX_FILE_BYTES*2)return NextResponse.json({error:'File too large'},{status:413});
   const body=await req.json();const {raw,format,source,username,category,emirate,authorized,testOnly}=body;
-  if(!RADAR_CATEGORIES.some(([id])=>id===category)||!EMIRATES.some(e=>e===emirate)||authorized!==true||typeof testOnly!=='boolean')return NextResponse.json({error:'Select category, emirate and confirm permitted data use.'},{status:400});
+  if(!RADAR_CATEGORIES.some(([id])=>id===category)||!EMIRATES.some(e=>e===emirate)||typeof testOnly!=='boolean'||(!testOnly&&authorized!==true))return NextResponse.json({error:'Select category, emirate and confirm permitted data use.'},{status:400});
   const u=typeof username==='string'?username.trim().replace(/^@/,'').toLowerCase():'';
   if(!/^[a-z0-9_.]{1,30}$/.test(u)||u==='thedubaidigitalguy')return NextResponse.json({error:'Choose an external authorized business source, not your own account.'},{status:400});
   const result=analyzeExport(raw,format,source,emirate);
