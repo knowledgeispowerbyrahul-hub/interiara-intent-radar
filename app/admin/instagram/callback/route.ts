@@ -2,11 +2,18 @@ import { NextRequest,NextResponse } from 'next/server';
 import { getSupabase } from '@/lib/supabase/server';
 import { config,configured,encrypt,graph } from '@/lib/instagram-server';
 export async function GET(req:NextRequest){
- const done=(status:string)=>{const r=NextResponse.redirect(new URL('/admin/instagram?status='+status,req.url));r.cookies.set('ig_oauth_state','',{path:'/admin/instagram/callback',maxAge:0,httpOnly:true,secure:true,sameSite:'lax'});return r};
+ const state=req.nextUrl.searchParams.get('state');
+ const stateValid=typeof state==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(state);
+ const cookieName=stateValid?`ig_oauth_${state}`:null;
+ const done=(status:string)=>{const r=NextResponse.redirect(new URL('/admin/instagram?status='+status,req.url));if(cookieName)r.cookies.set(cookieName,'',{path:'/admin/instagram',maxAge:0,httpOnly:true,secure:true,sameSite:'lax'});return r};
  const supabase=await getSupabase();const {data:{user}}=await supabase.auth.getUser();
  if(!user||user.app_metadata.role!=='admin')return done('unauthorized');
- const c=await config();const state=req.nextUrl.searchParams.get('state');const code=req.nextUrl.searchParams.get('code');
- if(!configured(c)||!state||req.cookies.get('ig_oauth_state')?.value!==state+'.'+user.id||!code)return done('cancelled');
+ const c=await config();const code=req.nextUrl.searchParams.get('code');
+ if(!configured(c))return done('not-configured');
+ if(req.nextUrl.searchParams.has('error'))return done('meta-denied');
+ if(!cookieName)return done('state-missing');
+ if(req.cookies.get(cookieName)?.value!==user.id)return done('state-expired');
+ if(!code)return done('code-missing');
  try{
   const tokenUrl=new URL('https://graph.facebook.com/'+c.version+'/oauth/access_token');
   tokenUrl.search=new URLSearchParams({client_id:c.id!,client_secret:c.secret!,redirect_uri:c.redirect!,code:code.replace(/#_$/,'')}).toString();
