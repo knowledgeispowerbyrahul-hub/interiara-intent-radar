@@ -16,8 +16,8 @@ export async function GET(req:NextRequest){
  if(!code)return done('code-missing');
  try{
   const tokenUrl=new URL('https://graph.facebook.com/'+c.version+'/oauth/access_token');
-  tokenUrl.search=new URLSearchParams({client_id:c.id!,client_secret:c.secret!,redirect_uri:c.redirect!,code:code.replace(/#_$/,'')}).toString();
-  const response=await fetch(tokenUrl,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+  tokenUrl.search=new URLSearchParams({client_id:c.id!,client_secret:c.secret!,code:code.replace(/#_$/,'')}).toString();
+  const response=await fetch(tokenUrl.toString(),{headers:{'Accept':'application/json','Cache-Control':'no-store'},redirect:'manual',signal:AbortSignal.timeout(15000)});
   if(!response.ok)return done('exchange-failed');
   const result=await response.json() as {access_token?:string;expires_in?:number};
   if(!result.access_token)return done('exchange-failed');
